@@ -14,8 +14,9 @@ import (
 )
 
 var (
-	Log  *zap.Logger
-	once sync.Once
+	Log         *zap.Logger
+	internalLog *zap.Logger
+	once        sync.Once
 )
 
 // LogConfig holds logging configuration
@@ -119,9 +120,9 @@ func InitLoggerWithConfig(cfg *LogConfig) {
 		Log = zap.New(
 			zapcore.NewTee(cores...),
 			zap.AddCaller(),
-			zap.AddCallerSkip(1),
 			zap.AddStacktrace(zapcore.ErrorLevel),
 		)
+		internalLog = Log.WithOptions(zap.AddCallerSkip(1))
 	})
 }
 
@@ -154,28 +155,28 @@ func NewRequestLogger(requestID, userID, method, path, clientIP string) *zap.Log
 
 func Info(msg string, fields ...zap.Field) {
 	InitLogger()
-	Log.Info(msg, fields...)
+	internalLog.Info(msg, fields...)
 }
 
 func Error(msg string, fields ...zap.Field) {
 	InitLogger()
-	Log.Error(msg, fields...)
+	internalLog.Error(msg, fields...)
 }
 
 func Debug(msg string, fields ...zap.Field) {
 	InitLogger()
-	Log.Debug(msg, fields...)
+	internalLog.Debug(msg, fields...)
 }
 
 func Warn(msg string, fields ...zap.Field) {
 	InitLogger()
-	Log.Warn(msg, fields...)
+	internalLog.Warn(msg, fields...)
 }
 
 // Fatal logs a fatal message and exits
 func Fatal(msg string, fields ...zap.Field) {
 	InitLogger()
-	Log.Fatal(msg, fields...)
+	internalLog.Fatal(msg, fields...)
 }
 
 func GetLogger() *zap.Logger {
@@ -222,6 +223,6 @@ func SetOutput(w io.Writer) {
 	Log = zap.New(
 		core,
 		zap.AddCaller(),
-		zap.AddCallerSkip(1),
 	)
+	internalLog = Log.WithOptions(zap.AddCallerSkip(1))
 }
